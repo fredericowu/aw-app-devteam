@@ -103,9 +103,11 @@ unless it carries the tag `decision`. Untagged means "go". So:
   `set_kanban_property(property="Tags", ...)` keeping the existing tags.
 - The same applies to a child card you create that needs a go before anyone
   builds it: tag it `decision`.
-- Create child cards in **dependency order**. Creation order is delivery
-  order: intake dispatches the oldest open child first, and there is no
-  "blocked by" field.
+- Create independent child cards in the preferred delivery order. Intake
+  dispatches the oldest eligible child first, but it skips an older child
+  that is held or tagged `decision` and moves on to a later one, and there is
+  no "blocked by" field. Keep dependent work out of intake (do not create it
+  as a child) until its prerequisite is complete.
 - A design that needs no owner answer is left untagged on purpose: it will be
   pulled and built.
 

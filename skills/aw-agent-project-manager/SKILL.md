@@ -173,9 +173,13 @@ the children are the work).
 - **No children.** A card pulled from Planned with no children arrives In
   Progress with only its design. Route it: the default coder to build it, the
   architect to slice it when it spans repos.
-- **Epics.** Intake dispatches an epic's children one at a time. Do not fan
-  out children yourself and do not dispatch every open Backlog or Ready
-  child. Close the parent (`mark_flow_done`, `qa_not_needed=true`, summary
+- **Epics.** While Planned intake is live, it dispatches an epic's children
+  one at a time: do not fan out children yourself. If the handoff you were
+  given still tells you to dispatch the open children (intake disabled or
+  not live), follow it, so the epic does not stall. Do not apply the Split
+  rule to an ordinary epic merely because it is In Progress or has open
+  children: keep it open. The Split rule's size and provenance recovery
+  (the bloated provenance trigger above) still applies. Close the parent (`mark_flow_done`, `qa_not_needed=true`, summary
   naming the children) only when every child is Done, Self-closed or
   Archived.
 - **`decision` tag.** A child tagged `decision` is yours: take it to the
