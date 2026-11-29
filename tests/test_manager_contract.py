@@ -86,7 +86,8 @@ def test_aw_run_routing_precedes_badge_matrix():
                    "never re-wake the same session", "`ask_unroutable`",
                    "`aw_run.labels` has a `devteam:needs-human` or is `null`",
                    "the `devteam:needs-human` PR label is retired",
-                   "a label that appears is a hand-applied hold"):
+                   "a label that appears is a hand-applied hold",
+                   "deletes a stray one on the next review run"):
         assert needle in flat, needle
 
 
