@@ -85,8 +85,8 @@ def test_aw_run_routing_precedes_badge_matrix():
     for needle in ("`needs_human_label`: `ask_human` only, never a coder",
                    "never re-wake the same session", "`ask_unroutable`",
                    "`aw_run.labels` has a `devteam:needs-human` or is `null`",
-                   "the `devteam:needs-human` PR label is retired under lifecycle v2",
-                   "v1-lifecycle caller"):
+                   "the `devteam:needs-human` PR label is retired",
+                   "a label that appears is a hand-applied hold"):
         assert needle in flat, needle
 
 
