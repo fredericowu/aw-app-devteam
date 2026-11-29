@@ -166,6 +166,26 @@ A Need Human card that is split loses its Need Human status with the original
 (Done); if the remaining scope still needs a person, run the Human park
 protocol on the new card.
 
+## Cards pulled from Planned, and epics
+Kanban Motion pulls Planned cards into In Progress (the parent is the design;
+the children are the work).
+
+- **No children.** A card pulled from Planned with no children arrives In
+  Progress with only its design. Route it: the default coder to build it, the
+  architect to slice it when it spans repos.
+- **Epics.** While Planned intake is live, it dispatches an epic's children
+  one at a time: do not fan out children yourself. If the handoff you were
+  given still tells you to dispatch the open children (intake disabled or
+  not live), follow it, so the epic does not stall. Do not apply the Split
+  rule to an ordinary epic merely because it is In Progress or has open
+  children: keep it open. The Split rule's size and provenance recovery
+  (the bloated provenance trigger above) still applies. Close the parent (`mark_flow_done`, `qa_not_needed=true`, summary
+  naming the children) only when every child is Done, Self-closed or
+  Archived.
+- **`decision` tag.** A child tagged `decision` is yours: take it to the
+  Product Owner (or the human park protocol if it is a human-only call).
+  Intake skips it, so nobody else will.
+
 ## Card moves
 - Never move a card to **Planned**. It is not your lane.
 - **Done** only through `mark_flow_done` with a real `qa_run_id` or a justified

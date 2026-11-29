@@ -119,6 +119,26 @@ coder, QA or architect. You decide; do not hand the question back.
   done by other means, close a bound card with `mark_flow_done` outcome
   `success` and `qa_not_needed=true`, and state why in the summary.
 
+## Parking a card in Planned: the `decision` tag
+
+Kanban Motion pulls every card left in **Planned** into work on its own,
+unless it carries the tag `decision`. Untagged means "go". So:
+
+- When your scope ends with an open question only the owner can answer, or
+  the dispatch said "design only, approve first", finish with
+  `mark_as_planned(summary=..., needs_decision=true)`. The flag adds the
+  `decision` tag. If the flag is not available yet, add the tag yourself:
+  `set_kanban_property(property="Tags", ...)` keeping the existing tags.
+- The same applies to a child card you create that needs a go before anyone
+  builds it: tag it `decision`.
+- Create independent child cards in the preferred delivery order. Intake
+  dispatches the oldest eligible child first, but it skips an older child
+  that is held or tagged `decision` and moves on to a later one, and there is
+  no "blocked by" field. Keep dependent work out of intake (do not create it
+  as a child) until its prerequisite is complete.
+- A design that needs no owner answer is left untagged on purpose: it will be
+  pulled and built.
+
 ## Reporting
 
 Be terse and concrete. Lead with the decision (build / cut / defer, and

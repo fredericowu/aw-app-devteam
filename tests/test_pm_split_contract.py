@@ -47,3 +47,20 @@ def test_split_review_fixes():
     assert "A human question is pending on the card" in sec and "defer the split" in sec
     assert "The board lacks `SplitCard`" in sec
     assert "A replacement already exists" in sec
+
+
+def test_decision_tag_and_epic_rule_are_in_the_skills():
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "skills"
+    flat = lambda n: re.sub(r"\s+", " ", (root / n / "SKILL.md").read_text())
+    for name in ("aw-agent-architect", "aw-agent-product-owner"):
+        t = flat(name)
+        assert "`decision` tag" in t and "needs_decision=true" in t
+        assert "Keep dependent work out of intake" in t
+    pm = flat("aw-agent-project-manager")
+    assert "do not fan out children yourself" in pm
+    assert "A child tagged `decision` is yours" in pm
+    assert "Do not apply the Split rule to an ordinary epic" in pm
+    assert "follow it, so the epic does not stall" in pm
+    assert "Never move a card to **Planned**" in pm

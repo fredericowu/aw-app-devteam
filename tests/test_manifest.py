@@ -496,7 +496,7 @@ def test_manager_loads_its_contract_at_runtime(manifest):
     assert len(prompt.encode("utf-8")) < 2048
 
 
-def test_manager_has_its_own_narrow_config_and_the_sweep_task(manifest):
+def test_manager_has_its_own_narrow_config_and_no_legacy_sweep_task(manifest):
     agents = manifest["contributes"]["agents"]
     manager = next(a for a in agents["agents"] if a["slug"] == "manager")
     assert manager["agent_config_slug"] == "devteam-manager-config"
@@ -504,8 +504,9 @@ def test_manager_has_its_own_narrow_config_and_the_sweep_task(manifest):
     assert cfg["permissions"] == {"workspace_access": True, "share_network": True}
     assert "tasks:contribute" in manifest["permissions"]
     assert any(d["id"] == "tasks" for d in manifest["dependencies"]["apps"])
-    tasks = manifest["contributes"]["tasks"]
-    assert [t["agent_slug"] for t in tasks] == ["manager"]
+    # The legacy "Kanban sweep" task was removed (not renamed: aw-app-tasks
+    # dedups seeding by name, so a rename would re-seed beside the old row).
+    assert not manifest["contributes"].get("tasks")
 
 
 def test_manager_node_is_wired_to_exactly_its_four_neighbours(spec):
