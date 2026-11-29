@@ -928,23 +928,7 @@
           }
         }
       ]
-    },
-    "tasks": [
-      {
-        "name": "Kanban sweep \u2014 stale In Progress / Need Human",
-        "type": "agent_prompt",
-        "agent_slug": "manager",
-        "prompt": "/aw-manager\n\nselector: stale-sweep\n\nRun the stale-sweep selector as defined in the aw-manager skill: Priority check first for cards whose flow already escalated to Need Human but never moved, then Batch 1 stale In Progress cards (run-check first, resume or fallback-dispatch), then Batch 2 Need Human complement if the Priority check and Batch 1 together didn't fill 5 slots (route per the routing matrix). Comment on every card you touch. End with a plain-text report, then conclude the run with mark_flow_done(outcome='success', qa_not_needed=true, summary=<the report>) \u2014 this dispatch carries no Kanban card, so the call records only the run and moves nothing. Never call mark_flow_done on a run that carries a Kanban card.",
-        "reuse_session": false,
-        "schedules": [
-          {
-            "kind": "daily",
-            "time": "04:00"
-          }
-        ],
-        "enabled": false
-      }
-    ]
+    }
   },
   "config_visible": false,
   "dependencies": {
