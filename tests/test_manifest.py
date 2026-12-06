@@ -402,10 +402,13 @@ def test_skill_slugs_are_either_shipped_here_or_come_from_a_declared_dependency(
 def test_the_provider_floor_is_new_enough_to_seed_a_flow(manifest):
     """Below 0.55.0 the provider seeds the six agents and silently drops the
     agent_flows entry — the exact half-installed state this floor exists to
-    prevent."""
+    prevent. 0.252.0 is the first version that ships the
+    antigravity-gemini-4-hydrogen-xhigh model row coder-hydrogen references;
+    on an older provider the agent registers but dispatch fails with "agent
+    has no model configured"."""
     dep = next(d for d in manifest["dependencies"]["apps"]
                if d["id"] == "agents-platform-runners")
-    assert dep["version"] == ">=0.55.0"
+    assert dep["version"] == ">=0.252.0"
 
 
 def test_no_declaration_ships_a_credential(spec):
