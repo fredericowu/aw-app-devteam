@@ -280,6 +280,28 @@
           "color": "#4285f4"
         },
         {
+          "slug": "coder-hydrogen",
+          "name": "Coder - Hydrogen",
+          "description": "The Antigravity CLI coder on Gemini 4 Hydrogen (xhigh reasoning), for deep, high-context implementations in the Coder family.",
+          "system_prompt_file": "prompts/coder.md",
+          "model_slug": "antigravity-gemini-4-hydrogen-xhigh",
+          "agent_config_slug": "devteam-config",
+          "group_slug": "coders",
+          "skill_slugs": [
+            "aw-agent-coder",
+            "aw-agent-ux-coder"
+          ],
+          "capabilities": "Same Coder contract, running the Antigravity CLI on Gemini 4 Hydrogen at xhigh reasoning: implements a scoped coding task end to end, including UX prototype work, and verifies it before reporting.",
+          "use_cases": [
+            "implement a complex feature with Gemini 4 Hydrogen",
+            "debug a hard issue using Antigravity",
+            "get an independent Google-backed implementation"
+          ],
+          "hidden_from_flow": false,
+          "icon": "code",
+          "color": "#4285f4"
+        },
+        {
           "slug": "coder-gemini",
           "name": "Coder - Gemini",
           "description": "The Google Antigravity-backed coder on Gemini 3.8 Flash, an independent Google-backed implementation path in the Coder family.",
