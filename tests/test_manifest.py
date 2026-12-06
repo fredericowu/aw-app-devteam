@@ -164,7 +164,7 @@ def test_the_coders_are_one_group_node_sitting_between_design_and_review(spec):
     """
     members = {a["slug"] for a in spec["agents"] if a.get("group_slug") == "coders"}
     assert members == {"coder-sonnet", "coder-opus", "coder-haiku", "coder-codex",
-                       "coder-sol", "coder-luna", "coder-terra", "coder-flash", "coder-gemini"}
+                       "coder-sol", "coder-luna", "coder-terra", "coder-flash", "coder-hydrogen", "coder-gemini"}
     # The UX Coder is deliberately NOT here — see the test above; it would
     # inherit the Architect edge this group has and lose the one thing its
     # own contract promises it.
@@ -402,10 +402,13 @@ def test_skill_slugs_are_either_shipped_here_or_come_from_a_declared_dependency(
 def test_the_provider_floor_is_new_enough_to_seed_a_flow(manifest):
     """Below 0.55.0 the provider seeds the six agents and silently drops the
     agent_flows entry — the exact half-installed state this floor exists to
-    prevent."""
+    prevent. 0.252.0 is the first version that ships the
+    antigravity-gemini-4-hydrogen-xhigh model row coder-hydrogen references;
+    on an older provider the agent registers but dispatch fails with "agent
+    has no model configured"."""
     dep = next(d for d in manifest["dependencies"]["apps"]
                if d["id"] == "agents-platform-runners")
-    assert dep["version"] == ">=0.55.0"
+    assert dep["version"] == ">=0.252.0"
 
 
 def test_no_declaration_ships_a_credential(spec):

@@ -280,6 +280,28 @@
           "color": "#4285f4"
         },
         {
+          "slug": "coder-hydrogen",
+          "name": "Coder - Hydrogen",
+          "description": "The Antigravity CLI coder on Gemini 4 Hydrogen (xhigh reasoning), for deep, high-context implementations in the Coder family.",
+          "system_prompt_file": "prompts/coder.md",
+          "model_slug": "antigravity-gemini-4-hydrogen-xhigh",
+          "agent_config_slug": "devteam-config",
+          "group_slug": "coders",
+          "skill_slugs": [
+            "aw-agent-coder",
+            "aw-agent-ux-coder"
+          ],
+          "capabilities": "Same Coder contract, running the Antigravity CLI on Gemini 4 Hydrogen at xhigh reasoning: implements a scoped coding task end to end, including UX prototype work, and verifies it before reporting.",
+          "use_cases": [
+            "implement a complex feature with Gemini 4 Hydrogen",
+            "debug a hard issue using Antigravity",
+            "get an independent Google-backed implementation"
+          ],
+          "hidden_from_flow": false,
+          "icon": "code",
+          "color": "#4285f4"
+        },
+        {
           "slug": "coder-gemini",
           "name": "Coder - Gemini",
           "description": "The Google Antigravity-backed coder on Gemini 3.8 Flash, an independent Google-backed implementation path in the Coder family.",
@@ -935,7 +957,7 @@
     "apps": [
       {
         "id": "agents-platform-runners",
-        "version": ">=0.55.0",
+        "version": ">=0.252.0",
         "required": false,
         "reason": "Provides the contributes.agents surface \u2014 it holds the Agents Platform base URL and identity token, which core does not. The floor matters twice over: 0.55.0 is the first version that can seed an agent_flows entry at all (older ones create the six agents and silently drop the flow, leaving a team with no topology), and it is also the app that ships the aw-agent-coder skill every Coder here references by slug. Non-required on purpose: a declaration that arrives before the provider is HELD and replayed the moment one appears, so this app installs cleanly either way."
       },
