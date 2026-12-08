@@ -30,11 +30,17 @@ def agent(manifest) -> dict:
 
 def test_agent_declaration(manifest, agent):
     assert agent["model_slug"] == "claude-runner-sonnet"
-    assert agent["agent_config_slug"] == "devteam-config"  # authenticated gh
+    # AP-MT resolves mcp_config from the AgentConfig and ignores the agent's own
+    # (executor._resolve_agent_config), so the scope must live on the config.
+    assert agent["agent_config_slug"] == "devteam-pr-closer-config"
+    assert "mcp_servers" not in agent and "mcp_config" not in agent
     assert agent["system_prompt_file"] == "prompts/pr-closer.md"
     assert agent.get("group_slug") != "coders"
     assert agent["disable_harness_tools"] is True
-    assert agent["mcp_servers"] == [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}]
+    cfgs = {c["slug"]: c for c in manifest["contributes"]["agents"]["agent_configs"]}
+    cfg = cfgs["devteam-pr-closer-config"]
+    assert cfg["mcp_servers"] == [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}]
+    assert cfg["permissions"] == cfgs["devteam-config"]["permissions"]  # authenticated gh
     assert "kanban_target_status" not in agent
     assert any(s["id"] == "aw-agent-pr-closer" and (APP_DIR / s["path"]).is_file()
                for s in manifest["contributes"]["skills"])

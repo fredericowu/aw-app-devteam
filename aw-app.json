@@ -74,6 +74,26 @@
           "auto_compact_threshold_tokens": 500000
         },
         {
+          "slug": "devteam-pr-closer-config",
+          "name": "Dev Team PR Closer",
+          "description": "devteam-config's permissions (authenticated gh, workspace, docker, /tmp) but a SCOPED gateway: the pr-closer profile instead of the full aw-gateway. AP-MT resolves mcp_config from the AgentConfig and ignores the agent's own, so the scope has to live here.",
+          "mcp_servers": [
+            {
+              "name": "pr-closer",
+              "server": "aw-gateway",
+              "profile": "pr-closer"
+            }
+          ],
+          "permissions": {
+            "workspace_access": true,
+            "share_network": true,
+            "github": true,
+            "docker": true,
+            "tmp_access": true
+          },
+          "auto_compact_threshold_tokens": 500000
+        },
+        {
           "slug": "devteam-manager-config",
           "name": "Dev Team Manager",
           "description": "Read the workspace, reach the gateway. Full workspace filesystem access (the analyst audits that tree) plus the shared network, and the aw-gateway MCP server \u2014 without which there is no Kanban to file findings into and no knowledge base to check them against.",
@@ -585,14 +605,7 @@
           "system_prompt_file": "prompts/pr-closer.md",
           "model_slug": "claude-runner-sonnet",
           "disable_harness_tools": true,
-          "agent_config_slug": "devteam-config",
-          "mcp_servers": [
-            {
-              "name": "pr-closer",
-              "server": "aw-gateway",
-              "profile": "pr-closer"
-            }
-          ],
+          "agent_config_slug": "devteam-pr-closer-config",
           "skill_slugs": [],
           "capabilities": "Drives one stuck PR until it is merged or parked with a reason: cause classification, fixer dispatch with callbacks, CI monitors, gap cards, stop rules, and an explicit park path. Holds merge rights under the exact merge-ready conditions only.",
           "use_cases": [
