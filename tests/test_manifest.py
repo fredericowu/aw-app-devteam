@@ -420,7 +420,8 @@ def test_no_declaration_ships_a_credential(spec):
     """
     for cfg in spec["agent_configs"]:
         assert "mcp_config" not in cfg
-        assert cfg["mcp_servers"] == ["aw-gateway"]
+        # by reference only: a plain name, or a named scoped gateway profile
+        assert cfg["mcp_servers"] in (["aw-gateway"], [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}])
     # Scan the string VALUES that actually get POSTed — not the manifest
     # text and not the field names. A leaked credential is always a value,
     # while legitimate field names contain the same words
