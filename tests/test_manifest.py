@@ -483,6 +483,9 @@ def test_code_review_pipeline_is_persisted_in_code(spec):
 
     wf = next(w for w in spec["workflows"] if w["slug"] == "code-review-pipeline")
     assert wf["graph"]["flags"]["code_reviewer_enabled"] is True
+    # Per-PR Target naming (card 4305bf3b): AP-MT renders this from the /v1
+    # metadata the shared workflow sends; without it reviews land on ad-hoc.
+    assert wf["graph"]["target"] == {"template": "{repo}-{pr}"}
     nodes = {n["id"]: n for n in wf["graph"]["nodes"]}
     assert nodes["gate"]["flag"] == "code_reviewer_enabled"
     assert nodes["review"]["agent"] == "code-reviewer-pipeline"

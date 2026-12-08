@@ -610,6 +610,9 @@
             "flags": {
               "code_reviewer_enabled": true
             },
+            "target": {
+              "template": "{repo}-{pr}"
+            },
             "nodes": [
               {
                 "id": "gate",
