@@ -13,8 +13,12 @@ MANAGER_SKILL = APP_DIR / "skills/aw-manager/SKILL.md"
 MANAGER_PROMPT = APP_DIR / "prompts/manager.md"
 
 
+PR_CLOSING = APP_DIR / "skills/aw-manager/pr-closing.md"
+
+
 def _flat() -> str:
-    return " ".join(MANAGER_SKILL.read_text().split())
+    """SKILL.md plus its sibling pr-closing.md (the PR half of github-maintenance)."""
+    return " ".join((MANAGER_SKILL.read_text() + "\n" + PR_CLOSING.read_text()).split())
 
 
 def test_manager_bootstrap_loads_the_skill():

@@ -292,7 +292,7 @@ def test_flow_membership_is_exactly_what_the_contracts_document(spec):
              if n["type"] == "agent"}
     assert wired == {"product-owner", "architect", "ux-coder-sonnet",
                      "debugger", "doc-writer", "code-reviewer-sonnet", "manager",
-                     "project-manager"}
+                     "project-manager", "pr-closer"}
     grouped = {n["group_slug"] for n in spec["agent_flows"][0]["graph"]["nodes"]
                if n["type"] == "group"}
     assert grouped == {"coders", "qas"}
@@ -515,14 +515,15 @@ def test_manager_has_its_own_narrow_config_and_no_legacy_sweep_task(manifest):
     assert not manifest["contributes"].get("tasks")
 
 
-def test_manager_node_is_wired_to_exactly_its_four_neighbours(spec):
+def test_manager_node_is_wired_to_exactly_its_five_neighbours(spec):
     graph = spec["agent_flows"][0]["graph"]
     assert any(n["id"] == "agent-manager" and n["agent_slug"] == "manager"
                for n in graph["nodes"])
     targets = {e["target"] for e in graph["edges"]
                if e["source"] == "agent-manager"
                and e["target"] != "agent-project-manager"}
-    assert targets == {"agent-product-owner", "agent-architect", "group-coders", "group-qas"}
+    assert targets == {"agent-product-owner", "agent-architect", "group-coders", "group-qas",
+                       "agent-pr-closer"}
     # The Project Manager is wired to every node, the Manager included.
     assert not [e for e in graph["edges"]
                 if e["target"] == "agent-manager"
