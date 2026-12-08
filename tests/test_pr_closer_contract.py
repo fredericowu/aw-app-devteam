@@ -102,7 +102,9 @@ def test_closer_both_park_paths_end_in_terminal_actions():
 
 def test_closer_fixer_dispatch_never_duplicates_and_defers_the_rules():
     s = _flat(CLOSER)
-    assert "a non-terminal run = `register_callback(run_id)`, NEVER a second dispatch" in s
+    assert "drop YOUR OWN run and every row whose `source_slug` is `pr-closer`" in s
+    assert "NEVER a second dispatch" in s and "Never `register_callback` on a `pr-closer` run" in s
+    assert "--commit <headRefOid>" in s and "no run on the current head yet = pending" in s
     assert "load the aw-code-review-response skill and act on PR <url>" in s
     assert "Never inline the review rules" in s and "`attach_pr_to_target`" in s
 
@@ -110,7 +112,8 @@ def test_closer_fixer_dispatch_never_duplicates_and_defers_the_rules():
 def test_closer_merges_only_under_exact_conditions_and_files_gaps():
     s = _flat(CLOSER)
     assert "Merge ONLY under exactly these conditions" in s
-    assert "`devteam/merge-eligible`" in s
+    assert "`devteam/merge-eligible`" in s and "--match-head-commit <sha>" in s
+    assert "do NOT merge; reclassify" in s and "never from the gate JSON" in s
     assert "`gap:<area>:<subject>`" in s and "Never fix silently, never drop" in s
     assert 'mark_flow_done(outcome="success", qa_not_needed=true' in s
 
@@ -127,6 +130,7 @@ def test_manager_dispatches_the_closer_instead_of_a_coder():
     assert '`list_runs(notion_task_id=<closing card>, limit=1)`' in p
     assert "At most 2 closers in flight overall and never two on one repo" in p
     assert "`in_flight` / `parked`: owned. No touch." in p
+    assert "LAPSED park" in p and "re-dispatching the closer" in p
     assert "NEVER bind the closer to the delivery card" in p
     core = _flat(APP_DIR / "skills/aw-manager/SKILL.md")
     assert "pr-closing.md" in core and "`pr-close:" in core
@@ -136,5 +140,5 @@ def test_project_manager_does_not_rearm_on_a_foreign_pending_question():
     s = _flat(APP_DIR / "skills/aw-agent-project-manager/SKILL.md")
     tail = s[s.index("If another session's `ask_human` is already pending"):]
     assert "Do not arm `schedule_wakeup` and do not arm a self-wake `run_monitor_async`" in tail
-    assert 'move_kanban_task(status="need_human"' in tail and "`pr-closer`" in tail
+    assert 'mark_flow_done(outcome="failed"' in tail and "`pr-closer`" in tail
     assert "Keep that question alive and give the turn a supported continuation" not in s

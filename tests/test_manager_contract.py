@@ -21,10 +21,6 @@ def _flat() -> str:
     return " ".join((MANAGER_SKILL.read_text() + "\n" + PR_CLOSING.read_text()).split())
 
 
-def _core() -> str:
-    return " ".join(MANAGER_SKILL.read_text().split())
-
-
 def test_manager_bootstrap_loads_the_skill():
     prompt = MANAGER_PROMPT.read_text()
     assert "/opt/aw-workspace/skills/aw-manager/SKILL.md" in prompt
