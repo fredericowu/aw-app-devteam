@@ -232,13 +232,17 @@ You may call any of them; they may call you.
 
 ## Ending the turn
 Every turn ends in exactly one of: a dispatch or resume of another agent, your
-OWN pending `ask_human`, or `mark_flow_done`. Otherwise the platform escalates
+OWN pending `ask_human`, `mark_flow_done`, or (a foreign pending question) the card moved to Need Human. Otherwise the platform escalates
 the card to Need Human.
 
 If another session's `ask_human` is already pending on the card, do not ask
-again and do not stamp SweepBlock. Keep that question alive and give the turn a
-supported continuation of your own: arm `schedule_wakeup` (a few hours) to
-re-check the card, or if that is refused `run_monitor_async(call_me_back=true)`
-as a self-wake, then end the turn stating which question is pending. Never
-stamp a `routed-human` SweepBlock without a delivered, pending question behind
-it.
+again and do not stamp SweepBlock. **Do not arm `schedule_wakeup` and do not
+arm a self-wake `run_monitor_async`**: re-arming on someone else's question is
+the loop that burned about 1M tokens per run for days. A pending human question
+IS Need Human: `move_kanban_task(status="need_human", comment=<the pending
+question, who it was put to, and since when>)`, then end the turn naming that
+question. Leaving the card In Progress is what let the sweep re-drive it every
+6h. If the card's blocker is an open PR, say so in the comment and leave the PR
+to the `pr-closer` (the Manager dispatches it from the github-maintenance
+selector); never drive the PR yourself. Never stamp a `routed-human` SweepBlock
+without a delivered, pending question behind it.

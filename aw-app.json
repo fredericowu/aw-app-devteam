@@ -48,6 +48,11 @@
         "id": "aw-agent-project-manager",
         "path": "skills/aw-agent-project-manager/SKILL.md",
         "description": "Contract for the Project Manager agent \u2014 keeps cards moving: Q&A-first unblocking, kicks the agent that owns the missing decision, records answers back into Q&A, parks on a human only for the human-only list. Never moves a card to Planned."
+      },
+      {
+        "id": "aw-agent-pr-closer",
+        "path": "skills/aw-agent-pr-closer/SKILL.md",
+        "description": "Contract for the PR Closer agent: owns one stuck Dev Team PR end to end until merged or explicitly parked, dispatching fixers and waiting on CI through callbacks, never by polling."
       }
     ],
     "agents": {
@@ -574,6 +579,33 @@
           "color": "#38bdf8"
         },
         {
+          "slug": "pr-closer",
+          "name": "PR Closer",
+          "description": "Owns ONE stuck Dev Team PR end to end: classifies why it is stuck, dispatches a fixer or waits on CI through callbacks, merges only under the exact merge-ready conditions, and parks it with a named reason when it cannot proceed. Dispatched by the Manager's github-maintenance selector, bound to a closing card. Never edits code.",
+          "system_prompt_file": "prompts/pr-closer.md",
+          "model_slug": "claude-runner-sonnet",
+          "disable_harness_tools": true,
+          "agent_config_slug": "devteam-config",
+          "mcp_servers": [
+            {
+              "name": "pr-closer",
+              "server": "aw-gateway",
+              "profile": "pr-closer"
+            }
+          ],
+          "skill_slugs": [],
+          "capabilities": "Drives one stuck PR until it is merged or parked with a reason: cause classification, fixer dispatch with callbacks, CI monitors, gap cards, stop rules, and an explicit park path. Holds merge rights under the exact merge-ready conditions only.",
+          "use_cases": [
+            "close this stuck PR",
+            "why is this PR not merging and fix it",
+            "drive this PR to merged or park it"
+          ],
+          "hidden_from_flow": false,
+          "icon": "git-merge",
+          "color": "#a371f7",
+          "group_slug": "devteam"
+        },
+        {
           "slug": "project-manager",
           "name": "Project Manager",
           "description": "Keeps work moving: finds the answer that unblocks a card (Q&A first), kicks the agent that owns the missing decision, records new answers back into Q&A, and parks a card on a human only for the human-only list. Drives the kanban sweep. Never writes code, designs or scopes.",
@@ -748,6 +780,16 @@
                 "label": "Project Manager",
                 "position": {
                   "x": 580,
+                  "y": 600
+                }
+              },
+              {
+                "id": "agent-pr-closer",
+                "type": "agent",
+                "agent_slug": "pr-closer",
+                "label": "PR Closer",
+                "position": {
+                  "x": 1140,
                   "y": 600
                 }
               }
@@ -948,11 +990,66 @@
                 "id": "e-manager-project-manager",
                 "source": "agent-manager",
                 "target": "agent-project-manager"
+              },
+              {
+                "id": "e-manager-pr-closer",
+                "source": "agent-manager",
+                "target": "agent-pr-closer"
+              },
+              {
+                "id": "e-pr-closer-coders",
+                "source": "agent-pr-closer",
+                "target": "group-coders"
+              },
+              {
+                "id": "e-project-manager-pr-closer",
+                "source": "agent-project-manager",
+                "target": "agent-pr-closer"
+              },
+              {
+                "id": "e-pr-closer-project-manager",
+                "source": "agent-pr-closer",
+                "target": "agent-project-manager"
               }
             ]
           }
         }
       ]
+    },
+    "mcp": {
+      "profiles": {
+        "pr-closer": {
+          "upstreams": [
+            "aw-kanban",
+            "agents-platform-runners",
+            "aw-knowledgeable"
+          ],
+          "tools_allow": [
+            "get_kanban_card",
+            "get_kanban_properties",
+            "list_kanban_cards",
+            "add_kanban_comment",
+            "create_kanban_task",
+            "move_kanban_task",
+            "set_kanban_property",
+            "run_agent_async",
+            "run_monitor_async",
+            "register_callback",
+            "supervise_card",
+            "list_runs",
+            "get_run",
+            "list_target_runs",
+            "wait_run",
+            "attach_pr_to_target",
+            "ask_human",
+            "mark_flow_done",
+            "return_to_caller_agent",
+            "qa_search",
+            "knowledge_search",
+            "set_pr_disposition"
+          ]
+        }
+      }
     }
   },
   "config_visible": false,
