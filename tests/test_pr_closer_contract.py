@@ -37,6 +37,9 @@ def test_agent_declaration(manifest, agent):
     assert agent["system_prompt_file"] == "prompts/pr-closer.md"
     assert agent.get("group_slug") != "coders"
     assert agent["disable_harness_tools"] is True
+    # Narrowest built-ins: Read (skill file) + Bash (authenticated gh), pre-approved for gh only.
+    assert agent["params"]["builtin_tools"] == ["Read", "Bash"]
+    assert agent["params"]["allowed_tools"] == ["Read", "Bash(gh:*)"]
     cfgs = {c["slug"]: c for c in manifest["contributes"]["agents"]["agent_configs"]}
     cfg = cfgs["devteam-pr-closer-config"]
     assert cfg["mcp_servers"] == [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}]
@@ -58,13 +61,14 @@ def test_gateway_profile_scopes_exactly_the_closer_tools(manifest):
     assert "*" not in "".join(allow) and not any("*" in t for t in allow)
     for tool in ("run_agent_async", "run_monitor_async", "register_callback", "supervise_card",
                  "list_runs", "get_run", "ask_human", "mark_flow_done", "qa_search",
-                 "knowledge_search", "set_pr_disposition", "create_kanban_task", "add_kanban_comment"):
+                 "knowledge_search", "set_pr_disposition", "create_kanban_task", "add_kanban_comment",
+                 "load_skill"):
         assert tool in allow, tool
     # no scheduling, no cancelling, no secrets, no code or agent admin
     for tool in ("schedule_wakeup", "cancel_run", "cancel_all_runs", "read_secret",
                  "create_agent", "update_agent", "delete_agent", "update_workspace"):
         assert tool not in allow, tool
-    assert set(prof["upstreams"]) == {"aw-kanban", "agents-platform-runners", "aw-knowledgeable"}
+    assert set(prof["upstreams"]) == {"aw-kanban", "agents-platform-runners", "aw-knowledgeable", "kb"}
 
 
 def test_closer_is_a_flow_node_wired_manager_to_coders(manifest):
