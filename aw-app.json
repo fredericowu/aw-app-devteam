@@ -612,6 +612,18 @@
           "system_prompt_file": "prompts/pr-closer.md",
           "model_slug": "claude-runner-sonnet",
           "disable_harness_tools": true,
+          "params": {
+            "builtin_tools": [
+              "Read",
+              "Bash"
+            ],
+            "dangerous_skip_permissions": false,
+            "allowed_tools": [
+              "Read",
+              "Bash(gh:*)",
+              "mcp__pr-closer"
+            ]
+          },
           "agent_config_slug": "devteam-pr-closer-config",
           "skill_slugs": [],
           "capabilities": "Drives one stuck PR until it is merged or parked with a reason: cause classification, fixer dispatch with callbacks, CI monitors, gap cards, stop rules, and an explicit park path. Holds merge rights under the exact merge-ready conditions only.",
@@ -1042,9 +1054,11 @@
           "upstreams": [
             "aw-kanban",
             "agents-platform-runners",
-            "aw-knowledgeable"
+            "aw-knowledgeable",
+            "kb"
           ],
           "tools_allow": [
+            "load_skill",
             "get_kanban_card",
             "get_kanban_properties",
             "list_kanban_cards",
