@@ -617,9 +617,11 @@
               "Read",
               "Bash"
             ],
+            "dangerous_skip_permissions": false,
             "allowed_tools": [
               "Read",
-              "Bash(gh:*)"
+              "Bash(gh:*)",
+              "mcp__pr-closer"
             ]
           },
           "agent_config_slug": "devteam-pr-closer-config",

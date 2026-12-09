@@ -39,7 +39,10 @@ def test_agent_declaration(manifest, agent):
     assert agent["disable_harness_tools"] is True
     # Narrowest built-ins: Read (skill file) + Bash (authenticated gh), pre-approved for gh only.
     assert agent["params"]["builtin_tools"] == ["Read", "Bash"]
-    assert agent["params"]["allowed_tools"] == ["Read", "Bash(gh:*)"]
+    # The runner model sets dangerous_skip_permissions, which bypasses allowed_tools;
+    # the closer must opt out so Bash(gh:*) is the only Bash that is approved.
+    assert agent["params"]["dangerous_skip_permissions"] is False
+    assert agent["params"]["allowed_tools"] == ["Read", "Bash(gh:*)", "mcp__pr-closer"]
     cfgs = {c["slug"]: c for c in manifest["contributes"]["agents"]["agent_configs"]}
     cfg = cfgs["devteam-pr-closer-config"]
     assert cfg["mcp_servers"] == [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}]
