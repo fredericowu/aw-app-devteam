@@ -101,6 +101,9 @@ def test_closer_never_polls_or_arms_wakeups():
     assert "No monitor tool exists in this profile" in s and "never poll" in s
     assert "ends in the card-park path below, never in a poll" in s
     assert "run_monitor_async(call_me_back" not in s
+    # pending CI has no supported park reason (set_pr_disposition 422s): it must release, not park
+    assert 'set_pr_disposition(pr_url, "none")' in s and "never invent one" in s
+    assert "CI pending on <head sha>, released" in s
     assert "not a verdict" in s
 
 
