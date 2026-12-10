@@ -37,21 +37,27 @@ def test_agent_declaration(manifest, agent):
     assert agent["system_prompt_file"] == "prompts/pr-closer.md"
     assert agent.get("group_slug") != "coders"
     assert agent["disable_harness_tools"] is True
-    # Narrowest built-ins: Read (skill file) + Bash (authenticated gh), pre-approved for gh only.
-    assert agent["params"]["builtin_tools"] == ["Read", "Bash"]
+    # Narrowest built-ins: Bash only (authenticated gh, pre-approved for gh only). No Read:
+    # it could open the mounted gh credential store and the workspace .env. The skill
+    # loads through the profile's load_skill tool, not the filesystem.
+    assert agent["params"]["builtin_tools"] == ["Bash"]
+    assert "Read" not in agent["params"]["allowed_tools"]
     # The runner model sets dangerous_skip_permissions, which bypasses allowed_tools;
     # the closer must opt out so Bash(gh:*) is the only Bash that is approved.
     assert agent["params"]["dangerous_skip_permissions"] is False
-    assert agent["params"]["allowed_tools"] == ["Read", "Bash(gh:*)", "mcp__pr-closer"]
+    assert agent["params"]["allowed_tools"] == ["Bash(gh:*)", "mcp__pr-closer"]
     cfgs = {c["slug"]: c for c in manifest["contributes"]["agents"]["agent_configs"]}
     cfg = cfgs["devteam-pr-closer-config"]
     assert cfg["mcp_servers"] == [{"name": "pr-closer", "server": "aw-gateway", "profile": "pr-closer"}]
-    assert cfg["permissions"] == cfgs["devteam-config"]["permissions"]  # authenticated gh
+    # authenticated gh stays until the typed tools ship; docker and /tmp are gone
+    assert cfg["permissions"] == {"workspace_access": True, "share_network": True,
+                                  "github": True, "docker": False, "tmp_access": False}
     assert "kanban_target_status" not in agent
     assert any(s["id"] == "aw-agent-pr-closer" and (APP_DIR / s["path"]).is_file()
                for s in manifest["contributes"]["skills"])
     prompt = (APP_DIR / agent["system_prompt_file"]).read_text()
-    assert "/opt/aw-workspace/skills/aw-agent-pr-closer/SKILL.md" in prompt
+    assert "load_skill" in prompt and "aw-agent-pr-closer" in prompt
+    assert "/opt/aw-workspace/skills" not in prompt
     assert len(prompt.encode()) < 2048
 
 
@@ -62,13 +68,13 @@ def test_gateway_profile_scopes_exactly_the_closer_tools(manifest):
     prof = manifest["contributes"]["mcp"]["profiles"]["pr-closer"]
     allow = set(prof["tools_allow"])
     assert "*" not in "".join(allow) and not any("*" in t for t in allow)
-    for tool in ("run_agent_async", "run_monitor_async", "register_callback", "supervise_card",
+    for tool in ("run_agent_async", "register_callback", "supervise_card",
                  "list_runs", "get_run", "ask_human", "mark_flow_done", "qa_search",
                  "knowledge_search", "set_pr_disposition", "create_kanban_task", "add_kanban_comment",
                  "load_skill"):
         assert tool in allow, tool
     # no scheduling, no cancelling, no secrets, no code or agent admin
-    for tool in ("schedule_wakeup", "cancel_run", "cancel_all_runs", "read_secret",
+    for tool in ("run_monitor_async", "run_monitor_sync", "schedule_wakeup", "cancel_run", "cancel_all_runs", "read_secret",
                  "create_agent", "update_agent", "delete_agent", "update_workspace"):
         assert tool not in allow, tool
     assert set(prof["upstreams"]) == {"aw-kanban", "agents-platform-runners", "aw-knowledgeable", "kb"}
@@ -91,13 +97,16 @@ def test_closer_binds_to_closing_card_never_the_delivery_card():
 def test_closer_never_polls_or_arms_wakeups():
     s = _flat(CLOSER)
     assert "never arm `schedule_wakeup`" in s and "never poll" in s
-    assert "call_me_back=true" in s and "45 min" in s
-    assert "A monitor that dies with no output" in s and "not a verdict" in s
+    assert "call_me_back=true" in s
+    assert "No monitor tool exists in this profile" in s and "never poll" in s
+    assert "ends in the card-park path below, never in a poll" in s
+    assert "run_monitor_async(call_me_back" not in s
+    assert "not a verdict" in s
 
 
 def test_closer_stop_rules():
     s = _flat(CLOSER)
-    for needle in ("**4 fixer runs**", "**6 monitors**", "**10 resumes**", "**3 times**", "**6M tokens**",
+    for needle in ("**4 fixer runs**", "**10 resumes**", "**3 times**", "**6M tokens**",
                    "list_runs(notion_task_id=<closing card>)"):
         assert needle in s, needle
 

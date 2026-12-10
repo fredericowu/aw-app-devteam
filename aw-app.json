@@ -76,7 +76,7 @@
         {
           "slug": "devteam-pr-closer-config",
           "name": "Dev Team PR Closer",
-          "description": "devteam-config's permissions (authenticated gh, workspace, docker, /tmp) but a SCOPED gateway: the pr-closer profile instead of the full aw-gateway. AP-MT resolves mcp_config from the AgentConfig and ignores the agent's own, so the scope has to live here.",
+          "description": "devteam-config's permissions (authenticated gh, workspace, network) minus docker and /tmp but a SCOPED gateway: the pr-closer profile instead of the full aw-gateway. AP-MT resolves mcp_config from the AgentConfig and ignores the agent's own, so the scope has to live here.",
           "mcp_servers": [
             {
               "name": "pr-closer",
@@ -88,8 +88,8 @@
             "workspace_access": true,
             "share_network": true,
             "github": true,
-            "docker": true,
-            "tmp_access": true
+            "docker": false,
+            "tmp_access": false
           },
           "auto_compact_threshold_tokens": 500000
         },
@@ -614,19 +614,17 @@
           "disable_harness_tools": true,
           "params": {
             "builtin_tools": [
-              "Read",
               "Bash"
             ],
             "dangerous_skip_permissions": false,
             "allowed_tools": [
-              "Read",
               "Bash(gh:*)",
               "mcp__pr-closer"
             ]
           },
           "agent_config_slug": "devteam-pr-closer-config",
           "skill_slugs": [],
-          "capabilities": "Drives one stuck PR until it is merged or parked with a reason: cause classification, fixer dispatch with callbacks, CI monitors, gap cards, stop rules, and an explicit park path. Holds merge rights under the exact merge-ready conditions only.",
+          "capabilities": "Drives one stuck PR until it is merged or parked with a reason: cause classification, fixer dispatch with callbacks, gap cards, stop rules, and an explicit park path. Holds merge rights under the exact merge-ready conditions only.",
           "use_cases": [
             "close this stuck PR",
             "why is this PR not merging and fix it",
@@ -1067,7 +1065,6 @@
             "move_kanban_task",
             "set_kanban_property",
             "run_agent_async",
-            "run_monitor_async",
             "register_callback",
             "supervise_card",
             "list_runs",
