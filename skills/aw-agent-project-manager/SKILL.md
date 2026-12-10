@@ -100,7 +100,9 @@ card's active hold, the live mode and the limits, and apply this trigger only
 in `enforce` mode. In `report` mode AP-MT records would-be holds but allows
 normal dispatch and posts no hold comment, so continue under the ordinary split
 rules. In `enforce` mode AP-MT holds a card that passes either size limit (more
-than 30 `UpdateRunIds` entries or more than 1000 comment characters) and
+than 30 `UpdateRunIds` entries or more than 50,000 comment characters; these
+are the shipped defaults, the live values come from `limits` in
+`GET /api/card-size-holds`) and
 refuses every NEW card-bound run on it with HTTP 409, so the sweeps never reach
 you through the normal dispatch. The card carries a `🚧 Card size hold`
 comment, and the sysadmins were notified once. The hold is a row in AP-MT, not
@@ -117,6 +119,18 @@ as needed to find the latest completion note, and never dump the full history.
 The hold clears by itself when the original goes Done (the next ticker pass);
 if it must be cleared sooner, or the card is deliberately kept whole, an
 operator releases it with `POST /api/card-size-holds/release {"page_id": ...}`.
+If `GET /api/card-size-holds` is unreachable, report that and keep applying
+the ordinary split rules (an unreachable endpoint does not stop the split). A
+card in In Progress or Need Human is split under the ordinary rule whatever the
+mode. For a card that qualifies only by size hold, require current evidence that
+dispatch is blocked, such as a fresh HTTP 409 for this page id: a `🚧 Card size
+hold` comment (posted only in enforce mode) records a past hold and survives an
+operator release.
+In a detached run whose input instructs the split of a named page id, the card
+writes of the split procedure are the task and fall under the detached block's
+explicit-instruction exception. Do not call `mark_flow_done`. End with a final
+message listing every write: new page id, SplitCard value, the comment on the
+original, the original's final status.
 If the split cannot proceed safely, leave the card held and say which guardrail
 stopped it. Never release a hold to get around a guardrail.
 1. **Guardrails first; any failure means do not split** (continue with Order of
