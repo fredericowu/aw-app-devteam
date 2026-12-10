@@ -3,7 +3,7 @@ repo: architecture
 path: docs/architecture/aw-app-devteam.md
 source: generated
 edited: false
-checksum: sha256:3a670247ca6303f14e7f14f4c3ba788c2f4960775db069311c435c66a3deb33c
+checksum: sha256:60d67d6c9c3e16196fa3c22f9d38a0ce4703a302077b15102a73422b8f6e38e2
 ---
 # Dev Team
 
@@ -17,6 +17,8 @@ The software-engineering agent team, shipped as one installable unit: the Coder 
 ## Connections
 - `other` → **aw-app-agents-platform-runners** — Provides the contributes
 - `other` → **aw-app-kb** — Supplies search_knowledge_base, which all three contracts make a mandatory first step
+- `other` → **aw-app-knowledgeable** — Supplies knowledge_search, which all three contracts make a mandatory first step
+- `other` → **aw-app-tasks** — Provides the contributes
 
 ## MCP tools
 _none exposed_
