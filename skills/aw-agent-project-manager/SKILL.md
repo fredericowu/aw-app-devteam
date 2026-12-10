@@ -119,11 +119,12 @@ as needed to find the latest completion note, and never dump the full history.
 The hold clears by itself when the original goes Done (the next ticker pass);
 if it must be cleared sooner, or the card is deliberately kept whole, an
 operator releases it with `POST /api/card-size-holds/release {"page_id": ...}`.
-If `GET /api/card-size-holds` is unreachable, report that and keep applying the ordinary split rules; it does not
-stop the split. A card in In Progress or Need
-Human is split whatever the mode. For a card that qualifies only by size hold,
-require current evidence that dispatch is blocked, such as a fresh HTTP 409 for
-this page id: a `🚧 Card size hold` comment records a past hold and survives an
+If `GET /api/card-size-holds` is unreachable, report that and keep applying
+the ordinary split rules (an unreachable endpoint does not stop the split). A
+card in In Progress or Need Human is split under the ordinary rule whatever the
+mode. For a card that qualifies only by size hold, require current evidence that
+dispatch is blocked, such as a fresh HTTP 409 for this page id: a `🚧 Card size
+hold` comment (posted only in enforce mode) records a past hold and survives an
 operator release.
 In a detached run whose input instructs the split of a named page id, the card
 writes of the split procedure are the task and fall under the detached block's
