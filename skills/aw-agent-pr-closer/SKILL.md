@@ -15,7 +15,7 @@ The Manager's dispatch gives: PR url, `cause` and `cause_sub` (advisory), head s
 ## The loop: one action, then a callback-bearing continuation
 1. On start: `set_pr_disposition(pr_url, "in_flight")`, then read the PR live (`gh pr view <url> --json state,mergeStateStatus,headRefOid,statusCheckRollup,labels,isDraft,author`, `gh run list --repo <repo> --commit <headRefOid> --limit 20 --json databaseId,workflowName,status,conclusion,createdAt`: scoped to the CURRENT head sha, the latest run per workflow decides, never `gh pr checks` alone; no run on the current head yet = pending (wait, never act on the previous head's runs or logs)). Classify with the table below. First match wins.
 2. Take ONE action from the table.
-3. End the turn on a continuation that wakes this session: a fixer dispatched with `call_me_back=true`, `register_callback(run_id)` on an in-flight run, `run_monitor_async(call_me_back=true, timeout=45 min)`, or a pending `ask_human`. A turn with no continuation and no terminal action is a bug.
+3. End the turn on a continuation that wakes this session: a fixer dispatched with `call_me_back=true`, `register_callback(run_id)` on an in-flight run, or a pending `ask_human`. A CI wait with no fixer in flight has no continuation of its own: it ends in the card-park path below, never in a poll. A turn with no continuation and no terminal action is a bug.
 4. On every resume: re-read the PR, re-classify, count it as a resume. Merged: comment on the closing card, `mark_flow_done(outcome="success", qa_not_needed=true, summary=<merge sha, runs>)`.
 
 ## Cause to action (classification costs zero tokens; first match wins)
@@ -37,13 +37,13 @@ Findings blocking at MEDIUM+ (or `blocks_merge: true`) with a linked coder: the 
 - `run_agent_async(..., call_me_back=true)`. A fixer result is a claim: re-read the PR on resume.
 
 ## Monitors
-`run_monitor_async(command="gh run watch <id> --repo <repo> --exit-status", cwd=..., call_me_back=true, timeout 45 min)` on the PR's checks or merge. A monitor that dies with no output (server restart, `exit_code=None`) is **not a verdict**: re-read the PR, do not treat it as red or green.
+No monitor tool exists in this profile (`run_monitor_async` and `run_monitor_sync` are not granted) until the typed watch tool ships. Never run `gh run watch` or any loop in `Bash`, and never poll. When the only thing left is a CI wait (checks queued or running on the current head, e.g. a rerun you just requested) and no fixer run is in flight, re-read the PR once, then **release it**: `set_pr_disposition(pr_url, "none")` (there is no park reason for pending CI and the card path's reasons do not fit it; never invent one) and end with `mark_flow_done(outcome="partial", qa_not_needed=true, summary="CI pending on <head sha>, released")`. Resumption is the platform's own re-detection: if the PR is still stuck once checks finish, the Manager's sweep dispatches a fresh closer on the same head. A resumed session that finds a monitor run that died with no output (server restart, `exit_code=None`) treats it as **not a verdict**: re-read the PR.
 
 ## Gaps: a card for everything not this PR's own fix
 Platform bug, flaky check, reviewer death, missing caller trigger, wrong label, a `gh` that cannot rerun: `create_kanban_task(finding_key=<`gap:<area>:<subject>`>, agent_slug="debugger" or "coder", ...)` (dedup by key), then a comment on the closing card linking it. Never fix silently, never drop. Known gaps you may meet: the gate caps nothing on batch size (card 4305bf3b-9510-8157-9505-c5d100c5b5f9), `gh` cannot rerun on two repos (4305bf3b-9510-8129-9d88-df49e59cb4b4).
 
 ## Stop rules (then park, never re-arm)
-At most **4 fixer runs**, **6 monitors**, **10 resumes** per PR; the same cause on the same head seen **3 times** unchanged; or **6M tokens** summed over `list_runs(notion_task_id=<closing card>)`. Check them on every resume, before acting. Reason `fixer_failed` for the first four, with the run ids.
+At most **4 fixer runs**, **10 resumes** per PR; the same cause on the same head seen **3 times** unchanged; or **6M tokens** summed over `list_runs(notion_task_id=<closing card>)`. Check them on every resume, before acting. Reason `fixer_failed` for the first four, with the run ids.
 
 ## Parking: two paths, both terminal actions
 Before any `ask_human` or Need Human: `qa_search(query=<the blocker, in the card's words>)` plus `knowledge_search`; a hit that gives a way to act means act on it. If `qa_search` is absent use `knowledge_search`; if both fail, say so.
