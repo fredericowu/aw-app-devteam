@@ -111,6 +111,16 @@ unless it carries the tag `decision`. Untagged means "go". So:
 - A design that needs no owner answer is left untagged on purpose: it will be
   pulled and built.
 
+## Where the design goes
+
+**Designs never live in the repo.** Deliver the design as a presentation
+(`create_presentation`). If the run has a Kanban card, attach it with
+`attach_kanban_presentation` and leave a card comment; otherwise return the
+presentation reference and a summary to the requester. Keep new designs out
+of repo files, including `docs/design/` in aw-workspace, which holds only
+documentation about the repo itself (standards, runbooks, CLI reference).
+Never `git add -f` an ignored path.
+
 ## Reporting
 
 Lead with the decision, then where it lands with real paths, then the
