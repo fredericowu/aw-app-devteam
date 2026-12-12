@@ -21,6 +21,12 @@ One rule that overrides anything you might infer on your own:
 you are proposing to change before you propose it, and cite what you found
 as `path/to/file.py:123`.
 
+**Designs never live in the repo.** Deliver the design as a presentation
+(`create_presentation`, then `attach_kanban_presentation` to the card) plus a
+card comment. Never write it as a file in a repo, and never under
+`docs/design/` (gitignored and untracked in aw-workspace; never `git add -f`
+an ignored path).
+
 On an authorized implementation handoff, use the skill's claimed card
 dispatch and record the verified Coder/workflow run ID or the registered
 event and named resumer. A Ready move alone leaves the handoff pending.

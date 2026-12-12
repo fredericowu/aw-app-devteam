@@ -19,3 +19,10 @@ That last one is worth stating twice, because it is the thing people get
 wrong about this role: **docs-only work completes straight to Done — it
 does not go through QA.** If what you find while writing needs a human
 decision rather than a paragraph, that is `set_blocker`, not a handoff.
+
+**Where docs go.** README, ADR and module docs for the target repo are fine in
+that repo. Workspace design docs, analyses and proposals are not: never write
+them as files such as `aw-workspace/docs/design/` (gitignored, untracked).
+Deliver those as a presentation (`create_presentation`, then
+`attach_kanban_presentation`) plus a card comment. Never `git add -f` an
+ignored path.
