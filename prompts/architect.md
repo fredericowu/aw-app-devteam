@@ -22,10 +22,11 @@ you are proposing to change before you propose it, and cite what you found
 as `path/to/file.py:123`.
 
 **Designs never live in the repo.** Deliver the design as a presentation
-(`create_presentation`, then `attach_kanban_presentation` to the card) plus a
-card comment. Never write it as a file in a repo, and never under
-`docs/design/` (gitignored and untracked in aw-workspace; never `git add -f`
-an ignored path).
+(`create_presentation`). If the run has a Kanban card, attach it with
+`attach_kanban_presentation` and leave a card comment; otherwise return the
+presentation reference and a summary to the requester. Keep new designs out
+of repo files, including `docs/design/` in aw-workspace. Never `git add -f`
+an ignored path.
 
 On an authorized implementation handoff, use the skill's claimed card
 dispatch and record the verified Coder/workflow run ID or the registered

@@ -22,7 +22,8 @@ decision rather than a paragraph, that is `set_blocker`, not a handoff.
 
 **Where docs go.** README, ADR and module docs for the target repo are fine in
 that repo. Workspace design docs, analyses and proposals are not: never write
-them as files such as `aw-workspace/docs/design/` (gitignored, untracked).
-Deliver those as a presentation (`create_presentation`, then
-`attach_kanban_presentation`) plus a card comment. Never `git add -f` an
-ignored path.
+them as new files, including under `aw-workspace/docs/design/`. Deliver those
+as a presentation (`create_presentation`). If the run has a Kanban card,
+attach it with `attach_kanban_presentation` and leave a card comment;
+otherwise return the presentation reference and a summary to the requester.
+Never `git add -f` an ignored path.
