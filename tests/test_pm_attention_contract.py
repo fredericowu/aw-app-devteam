@@ -33,3 +33,12 @@ def test_partial_qa_requires_a_linked_replacement_before_closure():
     assert "merged revision" in section and "access or infrastructure" in section
     assert section.index("skipped") < section.index("SplitCard") < section.index("close the original")
     assert "Backlog" in section and "product-owner" in section
+
+
+def test_still_parked_without_pending_question_ends_the_flow():
+    s = _skill()
+    parked = s[s.index("**Parked cards**"):s.index("## Kick")]
+    assert "facts.ask_human.pending == 0" in parked
+    assert 'mark_flow_done(outcome="failed", qa_not_needed=true' in parked
+    assert "preserves Need Human" in parked and "without repeating the ask" in parked
+    assert "still parked" in s[s.index("## Ending the turn"):]

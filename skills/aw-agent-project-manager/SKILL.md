@@ -82,12 +82,16 @@ with unchanged head, no new PR or PR activity and unchanged card status,
 route once to `product-owner`, never a third coder. Choose one action.
 
 **Parked cards**. On return after 24 hours or a newer answer, check the
-server-side trace first after the searches. If `facts.ask_human.pending`
-is true, never ask again, split or send a reminder. Follow Ending the turn
+server-side trace first after the searches. For any positive `facts.ask_human.pending`
+count, never ask again, split or send a reminder. Follow Ending the turn
 for a foreign question and leave your own pending question in place.
 When the blocker is gone, record any answer in Q&A, clear SweepBlock and route
 by the facts. If the verified owner-only wall still stands, keep the card
-parked, restamp and end without moving it or repeating the ask.
+parked and restamp without repeating the ask. When the previous question
+was answered or expired and `facts.ask_human.pending == 0`, end the bound
+run with `mark_flow_done(outcome="failed", qa_not_needed=true, summary=<wall and current evidence>)`.
+This preserves Need Human without a separate move. A stamp alone cannot
+end the run.
 
 For each live revalidation, including when no action is possible, comment
 `Revalidated at <ISO time>: blocker <X> is still true because <evidence>`
@@ -316,7 +320,7 @@ You may call any of them; they may call you.
 
 ## Ending the turn
 Every turn ends in exactly one of: a dispatch or resume of another agent, your
-OWN pending `ask_human`, `mark_flow_done`, or (a foreign pending question) `mark_flow_done(outcome="failed")`, which moves the card to Need Human. Otherwise the platform escalates
+OWN pending `ask_human`, `mark_flow_done`, or (a foreign pending question or a verified wall still parked without a pending question) `mark_flow_done(outcome="failed")`, which moves the card to Need Human. Otherwise the platform escalates
 the card to Need Human.
 
 If another session's `ask_human` is already pending on the card, do not ask
