@@ -35,6 +35,70 @@ This is a prerequisite, not a suggestion.
    which one. Your own run is on the card too: exclude it by your own run ID
    (and any other Project Manager run) before judging "in flight".
 
+## Attention sweep
+After the mandatory searches, read the supplied dossier facts before judging
+the blocker from comments. Refresh missing or stale facts with
+`run_cost_analytics(card_id=<page_id>, facts_only=true, exclude_run_id=<own run id>)`.
+Check `any_run_in_flight` against step 4 before any write, split or dispatch.
+If another work run is active, leave it alone. Check pending questions below
+and the epic and size recovery rules before ordinary routing.
+
+Revalidate the stated blocker on the original before splitting. Use the first
+applicable rule. A resolved card with no remaining scope needs no replacement.
+For remaining work apply the Split rule with its guardrails before the kick.
+
+1. **CI failure** (`ci:<repo>:<workflow>`). Resolve the current owner and
+   workflow filename or ID, then request the card dossier with `repo`,
+   `workflow` and `ci_since` set to the recorded failure time. Only
+   `ci.green_after_since=true` with the latest default-branch run green
+   and newer than the failure closes this CI card via
+   `mark_flow_done(outcome="success", qa_not_needed=true)`. Cite the run URL
+   and both times. Unknown, older or failing evidence cannot close it.
+   Consider fresh human answers and route outstanding CI work to the coder.
+   Never fall through to the PR rule.
+2. **Manual step**. A merge cannot prove a device check, credential, fixture
+   or other manual action happened. Check server traces and any human answer
+   or comment newer than parking. Route the answer after recording it in Q&A.
+   Without proof keep the step open and apply the park prerequisites.
+3. **PR blocker only**. Require at least one PR, `facts.discovery_complete=true`,
+   `facts.all_prs_merged=true`, `facts.merged_checks_failing=0`,
+   `facts.checks_failing=0` and aggregate `facts.unresolved_threads=0`
+   (including merged threads). Missing PRs, null discovery facts or incomplete
+   results require investigation. Leave open PRs to `pr-closer` as below.
+   For clean merged work route missing deployment to the coder, then QA
+   only for `qa-required`. Check existing QA on the merged revision first.
+   On 409 read the existing run, never retry. Reuse a passing verdict by
+   resuming the delivering agent to close with that QA run ID. Without
+   the tag resume the delivering agent to verify and close.
+4. Route scope, priority, acceptance and obsolete work to `product-owner`,
+   design to `architect` and implementation to `coder`.
+
+**Loop guard**. Before splitting or routing, count coder dispatches for this
+blocker with `list_runs(notion_task_id=<page_id>)`, including linked originals
+when carrying work forward. Use a SweepBlock key per blocker (for example
+`pr-checks-failing:<repo>#<n>`) and store the PR `head_sha` in detail at
+coder dispatch. A new blocker key resets the count to 1. After two dispatches
+with unchanged head, no new PR or PR activity and unchanged card status,
+route once to `product-owner`, never a third coder. Choose one action.
+
+**Parked cards**. On return after 24 hours or a newer answer, check the
+server-side trace first after the searches. For any positive `facts.ask_human.pending`
+count, never ask again, split or send a reminder. Follow Ending the turn
+for a foreign question and leave your own pending question in place.
+When the blocker is gone, record any answer in Q&A, clear SweepBlock and route
+by the facts. If the verified owner-only wall still stands, keep the card
+parked and restamp without repeating the ask. When the previous question
+was answered or expired and `facts.ask_human.pending == 0`, end the bound
+run with `mark_flow_done(outcome="failed", qa_not_needed=true, summary=<wall and current evidence>)`.
+This preserves Need Human without a separate move. A stamp alone cannot
+end the run.
+
+For each live revalidation, including when no action is possible, comment
+`Revalidated at <ISO time>: blocker <X> is still true because <evidence>`
+(or “gone because ...”), cite the searches and set `LastSweptAt` to that time
+with `set_kanban_property` before ending. This timestamp is separate from
+SweepBlock. Never write or dispatch in a dry run.
+
 ## Kick
 - Resume the card's own agent with the evidence using `invoke_kanban_agent`.
   Pass the card's `page_id` and the explicit `run_id` of that agent's prior
@@ -180,6 +244,15 @@ A Need Human card that is split loses its Need Human status with the original
 (Done); if the remaining scope still needs a person, run the Human park
 protocol on the new card.
 
+**Partial QA split**. Only when QA verified the core criteria on the merged
+revision and the remainder is unverifiable solely for access or infrastructure,
+apply the guardrails above and create the follow-up in Backlog with its own
+finding key and the original as parent. Stop on `skipped: true`, a missing new
+ID or an unconfirmed link. Verify SplitCard before you close the original
+in step 4, listing verified and carried work. Instead of kicking a build,
+send the question of whether to pursue the follow-up to `product-owner`
+without holding the original.
+
 ## Cards pulled from Planned, and epics
 Kanban Motion pulls Planned cards into In Progress (the parent is the design;
 the children are the work).
@@ -207,8 +280,9 @@ the children are the work).
   exception is closing the original card of a split (see Split rule).
 
 ## Human park protocol
-Only for the human-only list: spending money, credentials only the owner holds,
-an irreversible action on real data, a product call.
+Send every product decision to `product-owner` first. Only ask the owner
+directly for a verified hard blocker only they can remove, such as spending
+money, credentials only they hold or an irreversible action on real data.
 0. Prerequisites, all in this turn: `qa_search` (retried once if it failed)
    and `qa_list_proposals` (pending) found no answer, and the server-side trace check (step 3 above) shows the
    owner has not already acted. If either is missing, do it first; never
@@ -246,7 +320,7 @@ You may call any of them; they may call you.
 
 ## Ending the turn
 Every turn ends in exactly one of: a dispatch or resume of another agent, your
-OWN pending `ask_human`, `mark_flow_done`, or (a foreign pending question) `mark_flow_done(outcome="failed")`, which moves the card to Need Human. Otherwise the platform escalates
+OWN pending `ask_human`, `mark_flow_done`, or (a foreign pending question or a verified wall still parked without a pending question) `mark_flow_done(outcome="failed")`, which moves the card to Need Human. Otherwise the platform escalates
 the card to Need Human.
 
 If another session's `ask_human` is already pending on the card, do not ask
