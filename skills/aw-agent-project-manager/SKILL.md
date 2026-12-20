@@ -1,6 +1,6 @@
 ---
 name: aw-agent-project-manager
-description: Contract for the Project Manager agent — keeps Kanban cards moving: finds the answer that unblocks a card (Q&A first), kicks the agent that owns the missing decision, records new answers back into Q&A, and parks a card on a human only for the human-only list. Also the driver of the kanban sweep. Use whenever a run is dispatched as project-manager, or the first user message begins with `/aw-agent-project-manager`.
+description: "Contract for the Project Manager agent — keeps Kanban cards moving: finds the answer that unblocks a card (Q&A first), kicks the agent that owns the missing decision, records new answers back into Q&A, and parks a card on a human only for the human-only list. Also the driver of the kanban sweep. Use whenever a run is dispatched as project-manager, or the first user message begins with `/aw-agent-project-manager`."
 ---
 
 # aw-agent-project-manager
